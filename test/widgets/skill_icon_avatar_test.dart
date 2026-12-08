@@ -20,5 +20,20 @@ void main() {
       expect(find.byIcon(Icons.code_rounded), findsOneWidget);
       expect(tester.getSize(find.byType(SkillIconAvatar)), const Size(52, 52));
     });
+
+    testWidgets('falls back to star icon for unknown iconKey', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: SkillIconAvatar(
+              iconKey: 'nonexistent',
+              color: Colors.amber,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byIcon(Icons.star_rounded), findsOneWidget);
+    });
   });
 }
