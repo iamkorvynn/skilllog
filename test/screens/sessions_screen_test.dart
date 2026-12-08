@@ -84,5 +84,48 @@ void main() {
       expect(find.text('SQLite indexing'), findsOneWidget);
       expect(find.text('Fingerstyle groove'), findsNothing);
     });
+
+    testWidgets('shows empty state, summary bar, and Clear filters reset button', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(home: SessionsScreen(controller: controller)),
+      );
+      expect(find.text('No sessions logged yet'), findsOneWidget);
+
+      final guitar = await controller.addSkill(
+        name: 'Guitar',
+        category: 'Music',
+        colorValue: 0xFFF59E0B,
+        iconKey: 'music_note',
+        dailyTargetMinutes: 30,
+        weeklyTargetMinutes: 150,
+      );
+      await controller.logSession(
+        skillId: guitar.id!,
+        practicedAt: DateTime(2026, 12, 8, 9, 0),
+        durationMinutes: 25,
+        notes: 'Morning scales',
+        rating: 4,
+      );
+      await controller.logSession(
+        skillId: guitar.id!,
+        practicedAt: DateTime(2026, 11, 15, 9, 0),
+        durationMinutes: 35,
+        notes: 'Arpeggios',
+        rating: 5,
+      );
+
+      await tester.pump();
+      expect(find.text('2 sessions · 1h'), findsOneWidget);
+      expect(find.byKey(const ValueKey('sessions_clear_filters_button')), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('date_filter_today')));
+      await tester.pump();
+      expect(find.text('1 session · 25m'), findsOneWidget);
+      expect(find.byKey(const ValueKey('sessions_clear_filters_button')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('sessions_clear_filters_button')));
+      await tester.pump();
+      expect(find.text('2 sessions · 1h'), findsOneWidget);
+    });
   });
 }
