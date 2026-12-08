@@ -63,5 +63,32 @@ void main() {
       );
       expect(total.monthStartLocal, DateTime(2026, 12, 1));
     });
+
+    test('SkillStats clamps progress ratios at 1.0 when exceeding targets', () {
+      const stats = SkillStats(
+        skillId: 2,
+        totalMinutes: 500,
+        sessionCount: 5,
+        averageMinutes: 100,
+        currentStreak: 5,
+        bestStreak: 5,
+        minutesToday: 90,
+        minutesThisWeek: 400,
+        dailyTargetMinutes: 30,
+        weeklyTargetMinutes: 200,
+        practicedToday: true,
+      );
+      expect(stats.dailyProgress, 1.0);
+      expect(stats.weeklyProgress, 1.0);
+      expect(stats.dailyTargetMet, isTrue);
+      expect(stats.weeklyTargetMet, isTrue);
+    });
+
+    test('StreakInfo.zero equality and hashCode hold', () {
+      const zero = StreakInfo(currentStreak: 0, longestStreak: 0);
+      expect(zero, StreakInfo.zero);
+      expect(zero.hashCode, StreakInfo.zero.hashCode);
+      expect(const StreakInfo(currentStreak: 1, longestStreak: 2), isNot(zero));
+    });
   });
 }
