@@ -111,5 +111,70 @@ void main() {
         throwsException,
       );
     });
+
+    test('getSessionsForSkill filters by skill and orders newest first', () async {
+      final other = await skillRepo.createSkill(
+        const Skill(
+          name: 'Coding',
+          category: 'Coding',
+          colorValue: 0xFF14B8A6,
+          iconKey: 'code',
+          dailyTargetMinutes: 30,
+          weeklyTargetMinutes: 150,
+          createdAtMs: 1700000000000,
+          updatedAtMs: 1700000000000,
+        ),
+      );
+      final t1 = SkillDateUtils.toUtcMillis(DateTime(2026, 12, 7, 10, 0));
+      final t2 = SkillDateUtils.toUtcMillis(DateTime(2026, 12, 8, 10, 0));
+      await sessionRepo.createSession(
+        PracticeSession(
+          skillId: skill.id!,
+          practicedAtMs: t1,
+          durationMinutes: 15,
+          rating: 4,
+          createdAtMs: t1,
+        ),
+      );
+      await sessionRepo.createSession(
+        PracticeSession(
+          skillId: skill.id!,
+          practicedAtMs: t2,
+          durationMinutes: 25,
+          rating: 5,
+          createdAtMs: t2,
+        ),
+      );
+      await sessionRepo.createSession(
+        PracticeSession(
+          skillId: other.id!,
+          practicedAtMs: t2,
+          durationMinutes: 40,
+          rating: 4,
+          createdAtMs: t2,
+        ),
+      );
+
+      final guitarSessions = await sessionRepo.getSessionsForSkill(skill.id!);
+      expect(guitarSessions.length, 2);
+      expect(guitarSessions.first.durationMinutes, 25);
+      expect(guitarSessions.last.durationMinutes, 15);
+    });
+
+    test('updateSession rejects missing id', () async {
+      final ms = SkillDateUtils.toUtcMillis(DateTime(2026, 12, 8, 10, 0));
+      await expectLater(
+        () => sessionRepo.updateSession(
+          PracticeSession(
+            skillId: skill.id!,
+            practicedAtMs: ms,
+            durationMinutes: 20,
+            rating: 4,
+            createdAtMs: ms,
+          ),
+        ),
+        throwsArgumentError,
+      );
+    });
   });
 }
