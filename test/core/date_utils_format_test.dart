@@ -31,5 +31,22 @@ void main() {
       expect(SkillDateUtils.formatRelativeDay(DateTime(2026, 12, 7, 22, 0), now: now), 'Yesterday');
       expect(SkillDateUtils.formatRelativeDay(DateTime(2026, 12, 5, 10, 0), now: now), '5 Dec 2026');
     });
+
+    test('formatRelativeDay handles month boundary yesterday and future dates', () {
+      final jan1 = DateTime(2026, 1, 1, 9, 0);
+      expect(
+        SkillDateUtils.formatRelativeDay(DateTime(2025, 12, 31, 23, 0), now: jan1),
+        'Yesterday',
+      );
+      expect(
+        SkillDateUtils.formatRelativeDay(DateTime(2026, 1, 2, 9, 0), now: jan1),
+        '2 Jan 2026',
+      );
+    });
+
+    test('formatTime pads midnight and 23:59', () {
+      expect(SkillDateUtils.formatTime(DateTime(2026, 12, 8, 0, 0)), '00:00');
+      expect(SkillDateUtils.formatTime(DateTime(2026, 12, 8, 23, 59)), '23:59');
+    });
   });
 }
