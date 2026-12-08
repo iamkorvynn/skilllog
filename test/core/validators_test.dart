@@ -62,5 +62,34 @@ void main() {
         expect(SkillValidators.isValidRating(r), isTrue);
       }
     });
+
+    test('validateSkillName accepts exact 60-char boundary and trims whitespace', () {
+      expect(SkillValidators.validateSkillName('  ${'a' * 60}  '), isNull);
+      expect(SkillValidators.validateSkillName(''), isNotNull);
+    });
+
+    test('validateCategory accepts exact 32-char boundary', () {
+      expect(SkillValidators.validateCategory('c' * 32), isNull);
+      expect(SkillValidators.validateCategory(null), isNotNull);
+    });
+
+    test('validateTargetMinutes accepts 10080 upper bound and rejects null', () {
+      expect(SkillValidators.validateTargetMinutes(null, label: 'Daily'), isNotNull);
+      expect(
+        SkillValidators.validateTargetMinutes('10080', label: 'Weekly'),
+        isNull,
+      );
+    });
+
+    test('validateSessionDuration accepts 1440 upper bound and rejects null/whitespace', () {
+      expect(SkillValidators.validateSessionDuration(null), isNotNull);
+      expect(SkillValidators.validateSessionDuration('   '), isNotNull);
+      expect(SkillValidators.validateSessionDuration('1440'), isNull);
+    });
+
+    test('isValidRating rejects negative values', () {
+      expect(SkillValidators.isValidRating(-1), isFalse);
+      expect(SkillValidators.isValidRating(100), isFalse);
+    });
   });
 }
