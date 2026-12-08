@@ -203,4 +203,64 @@ class SkillLogController extends ChangeNotifier {
     await _reloadAll();
     notifyListeners();
   }
+
+  Future<PracticeSession> logSession({
+    required int skillId,
+    required DateTime practicedAt,
+    required int durationMinutes,
+    String notes = '',
+    required int rating,
+    SessionSource source = SessionSource.manual,
+  }) async {
+    final nowMs = SkillDateUtils.toUtcMillis(_clock());
+    final created = await _sessionRepo.createSession(
+      PracticeSession(
+        skillId: skillId,
+        practicedAtMs: SkillDateUtils.toUtcMillis(practicedAt),
+        durationMinutes: durationMinutes,
+        notes: notes.trim(),
+        rating: rating,
+        source: source,
+        createdAtMs: nowMs,
+      ),
+    );
+    await _reloadAll();
+    notifyListeners();
+    await _syncRemindersSafe();
+    return created;
+  }
+
+  Future<PracticeSession> updateSession(PracticeSession session) async {
+    final updated = await _sessionRepo.updateSession(
+      session.copyWith(notes: session.notes.trim()),
+    );
+    await _reloadAll();
+    notifyListeners();
+    await _syncRemindersSafe();
+    return updated;
+  }
+
+  Future<void> deleteSession(int sessionId) async {
+    await _sessionRepo.deleteSession(sessionId);
+    await _reloadAll();
+    notifyListeners();
+    await _syncRemindersSafe();
+  }
+
+  Future<void> updateSettings(AppSettings updated) async {
+    if (updated.globalReminderEnabled && !_settings.globalReminderEnabled) {
+      await _reminderService.requestPermissions();
+    }
+    await _settingsRepo.saveSettings(updated);
+    await _reloadAll();
+    notifyListeners();
+    await _syncRemindersSafe();
+  }
+
+  Future<void> clearAllData() async {
+    await _settingsRepo.clearAllData();
+    await _reminderService.cancelAll();
+    await _reloadAll();
+    notifyListeners();
+  }
 }
