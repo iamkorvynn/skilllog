@@ -25,5 +25,25 @@ void main() {
       expect(find.text('1h 30m'), findsOneWidget);
       expect(find.text('7 Dec'), findsOneWidget);
     });
+
+    testWidgets('renders zeroed bars safely when all weeks have 0 minutes', (tester) async {
+      final emptyWeeks = List<WeeklyTotal>.generate(
+        8,
+        (i) => WeeklyTotal(
+          weekStartLocal: DateTime(2026, 10, 19).add(Duration(days: i * 7)),
+          totalMinutes: 0,
+          sessionCount: 0,
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: WeeklyBarChart(weeks: emptyWeeks)),
+        ),
+      );
+
+      expect(find.text('Last 8 Weeks'), findsOneWidget);
+      expect(find.text('0'), findsNWidgets(8));
+    });
   });
 }
