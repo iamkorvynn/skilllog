@@ -121,5 +121,78 @@ void main() {
       expect(controller.sessions.first.notes, 'Timer scale run');
       expect(timer.isIdle, isTrue);
     });
+
+    testWidgets('Keep Timing cancels bottom sheet without resetting or saving', (tester) async {
+      var now = DateTime(2026, 12, 8, 12, 0, 0);
+      final timer = TimerController(clock: () => now);
+      addTearDown(timer.dispose);
+
+      await controller.addSkill(
+        name: 'Guitar',
+        category: 'Music',
+        colorValue: 0xFFF59E0B,
+        iconKey: 'music_note',
+        dailyTargetMinutes: 30,
+        weeklyTargetMinutes: 150,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: TimerScreen(controller: controller, timerController: timer),
+        ),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('timer_start_button')));
+      await tester.pump();
+      now = now.add(const Duration(seconds: 90));
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tap(find.byKey(const ValueKey('timer_stop_save_button')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.tap(find.byKey(const ValueKey('keep_timing_button')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(controller.sessions, isEmpty);
+      expect(timer.isPaused, isTrue);
+      expect(find.text('01:30'), findsOneWidget);
+    });
+
+    testWidgets('Reset Timer clears elapsed and shows Daily goal reached label at target', (tester) async {
+      var now = DateTime(2026, 12, 8, 12, 0, 0);
+      final timer = TimerController(clock: () => now);
+      addTearDown(timer.dispose);
+
+      await controller.addSkill(
+        name: 'Reading',
+        category: 'Other',
+        colorValue: 0xFF14B8A6,
+        iconKey: 'book',
+        dailyTargetMinutes: 10,
+        weeklyTargetMinutes: 70,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: TimerScreen(controller: controller, timerController: timer),
+        ),
+      );
+
+      expect(find.byKey(const ValueKey('timer_goal_reached_label')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('timer_start_button')));
+      await tester.pump();
+
+      now = now.add(const Duration(minutes: 10));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Daily goal reached!'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('timer_reset_button')));
+      await tester.pump();
+      expect(timer.isIdle, isTrue);
+      expect(find.text('00:00'), findsOneWidget);
+      expect(find.byKey(const ValueKey('timer_goal_reached_label')), findsNothing);
+    });
   });
 }
