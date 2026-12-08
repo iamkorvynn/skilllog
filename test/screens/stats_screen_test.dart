@@ -59,7 +59,7 @@ void main() {
         MaterialApp(home: StatsScreen(controller: controller)),
       );
 
-      expect(find.text('1h 40m'), findsOneWidget); // Total practice
+      expect(find.text('1h 40m'), findsWidgets); // Total practice, chart, monthly
       expect(find.text('2'), findsOneWidget); // Total sessions
       expect(find.text('50m'), findsOneWidget); // Avg session
       expect(find.text('2d'), findsOneWidget); // Longest streak
