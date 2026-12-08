@@ -128,5 +128,44 @@ void main() {
       expect(controller.settings, const AppSettings());
       expect(notifications.scheduled, isEmpty);
     });
+
+    test('updateSettings only requests notification permission on false->true transition', () async {
+      expect(notifications.permissionRequestCount, 0);
+      await controller.updateSettings(
+        const AppSettings(globalReminderEnabled: true),
+      );
+      expect(notifications.permissionRequestCount, 1);
+
+      await controller.updateSettings(
+        const AppSettings(
+          globalReminderEnabled: true,
+          globalReminderHour: 18,
+        ),
+      );
+      expect(notifications.permissionRequestCount, 1);
+    });
+
+    test('deleteSession updates globalStats and removes bestDay when last session removed', () async {
+      final skill = await controller.addSkill(
+        name: 'Piano',
+        category: 'Music',
+        colorValue: 0xFFF59E0B,
+        iconKey: 'piano',
+        dailyTargetMinutes: 30,
+        weeklyTargetMinutes: 150,
+      );
+      final s = await controller.logSession(
+        skillId: skill.id!,
+        practicedAt: DateTime(2026, 12, 8, 9, 0),
+        durationMinutes: 45,
+        rating: 5,
+      );
+      expect(controller.globalStats.totalMinutes, 45);
+      expect(controller.globalStats.bestDay, isNotNull);
+
+      await controller.deleteSession(s.id!);
+      expect(controller.globalStats.totalSessions, 0);
+      expect(controller.globalStats.bestDay, isNull);
+    });
   });
 }
