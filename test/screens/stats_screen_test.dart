@@ -69,5 +69,23 @@ void main() {
       expect(find.text('Last 8 Weeks'), findsOneWidget);
       expect(find.text('Monthly Totals'), findsOneWidget);
     });
+
+    testWidgets('shows Open Session Log button when skills exist without sessions', (tester) async {
+      await controller.addSkill(
+        name: 'Spanish',
+        category: 'Language',
+        colorValue: 0xFF14B8A6,
+        iconKey: 'translate',
+        dailyTargetMinutes: 20,
+        weeklyTargetMinutes: 100,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(home: StatsScreen(controller: controller)),
+      );
+
+      expect(find.text('No practice data yet'), findsOneWidget);
+      expect(find.text('Open Session Log'), findsOneWidget);
+    });
   });
 }
