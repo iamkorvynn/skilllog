@@ -43,5 +43,35 @@ void main() {
       await tester.pump();
       expect(lastResult, isTrue);
     });
+
+    testWidgets('supports non-destructive mode with default Confirm label', (tester) async {
+      bool? result;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () async {
+                  result = await showConfirmDialog(
+                    context,
+                    title: 'Reset?',
+                    message: 'Reset filters.',
+                  );
+                },
+                child: const Text('Ask'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Ask'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('Confirm'), findsOneWidget);
+      await tester.tap(find.text('Confirm'));
+      await tester.pump();
+      expect(result, isTrue);
+    });
   });
 }
