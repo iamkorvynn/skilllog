@@ -94,5 +94,69 @@ void main() {
       expect(find.text('Guitar'), findsOneWidget);
       expect(find.text('Rust Systems'), findsNothing);
     });
+
+    testWidgets('shows empty search message and sorts by Most Practised', (tester) async {
+      final guitar = await controller.addSkill(
+        name: 'Guitar',
+        category: 'Music',
+        colorValue: 0xFFF59E0B,
+        iconKey: 'music_note',
+        dailyTargetMinutes: 30,
+        weeklyTargetMinutes: 150,
+      );
+      final coding = await controller.addSkill(
+        name: 'Rust Systems',
+        category: 'Coding',
+        colorValue: 0xFF14B8A6,
+        iconKey: 'code',
+        dailyTargetMinutes: 45,
+        weeklyTargetMinutes: 200,
+      );
+      await controller.logSession(
+        skillId: coding.id!,
+        practicedAt: DateTime(2026, 12, 8, 9, 0),
+        durationMinutes: 90,
+        rating: 5,
+      );
+      await controller.logSession(
+        skillId: guitar.id!,
+        practicedAt: DateTime(2026, 12, 8, 11, 0),
+        durationMinutes: 15,
+        rating: 4,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SkillsListScreen(
+            controller: controller,
+            timerController: timerController,
+          ),
+        ),
+      );
+
+      await tester.enterText(
+        find.byKey(const ValueKey('skills_search_field')),
+        'zzzzzz',
+      );
+      await tester.pump();
+      expect(find.text('No matching skills'), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('skills_search_field')),
+        '',
+      );
+      await tester.pump();
+
+      await tester.tap(find.byKey(const ValueKey('skills_sort_menu')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.widgetWithText(CheckedPopupMenuItem<SkillSortOrder>, 'Most Practised'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      final rustTop = tester.getTopLeft(find.text('Rust Systems')).dy;
+      final guitarTop = tester.getTopLeft(find.text('Guitar')).dy;
+      expect(rustTop, lessThan(guitarTop));
+    });
   });
 }
