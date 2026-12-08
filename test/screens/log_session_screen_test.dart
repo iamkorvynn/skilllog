@@ -140,5 +140,94 @@ void main() {
 
       expect(controller.sessions, isEmpty);
     });
+
+    testWidgets('shows empty helper text when no skills exist yet', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(home: LogSessionScreen(controller: controller)),
+      );
+
+      expect(
+        find.text('Create a skill first before logging a practice session.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('updates existing session duration, rating, and notes', (tester) async {
+      final skill = await controller.addSkill(
+        name: 'Piano',
+        category: 'Music',
+        colorValue: 0xFFF59E0B,
+        iconKey: 'piano',
+        dailyTargetMinutes: 30,
+        weeklyTargetMinutes: 150,
+      );
+      final session = await controller.logSession(
+        skillId: skill.id!,
+        practicedAt: DateTime(2026, 12, 8, 10, 0),
+        durationMinutes: 15,
+        notes: 'Scales',
+        rating: 2,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: LogSessionScreen(
+            controller: controller,
+            existingSession: session,
+          ),
+        ),
+      );
+
+      await tester.enterText(
+        find.byKey(const ValueKey('session_duration_field')),
+        '50',
+      );
+      await tester.tap(find.byKey(const ValueKey('rating_star_5')));
+      await tester.pump();
+      await tester.enterText(
+        find.byKey(const ValueKey('session_notes_field')),
+        'Full repertoire run',
+      );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('save_session_button')),
+      );
+      await tester.tap(find.byKey(const ValueKey('save_session_button')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final updated = controller.sessions.single;
+      expect(updated.durationMinutes, 50);
+      expect(updated.rating, 5);
+      expect(updated.notes, 'Full repertoire run');
+    });
+
+    testWidgets('quick duration chips 15m, 30m, 60m populate duration field', (tester) async {
+      final skill = await controller.addSkill(
+        name: 'Coding',
+        category: 'Coding',
+        colorValue: 0xFF14B8A6,
+        iconKey: 'code',
+        dailyTargetMinutes: 30,
+        weeklyTargetMinutes: 150,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: LogSessionScreen(
+            controller: controller,
+            initialSkillId: skill.id,
+          ),
+        ),
+      );
+
+      for (final mins in [15, 30, 60]) {
+        await tester.tap(find.byKey(ValueKey('quick_min_$mins')));
+        await tester.pump();
+        final field = tester.widget<TextFormField>(
+          find.byKey(const ValueKey('session_duration_field')),
+        );
+        expect(field.controller?.text, mins.toString());
+      }
+    });
   });
 }
