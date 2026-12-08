@@ -23,5 +23,22 @@ void main() {
       expect(find.text('8 sessions'), findsOneWidget);
       expect(find.byIcon(Icons.schedule_rounded), findsOneWidget);
     });
+
+    testWidgets('renders cleanly without optional subtitle', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: StatKpiCard(
+              label: 'Longest Streak',
+              value: '9d',
+              icon: Icons.local_fire_department_rounded,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Longest Streak'), findsOneWidget);
+      expect(find.text('9d'), findsOneWidget);
+    });
   });
 }
