@@ -45,5 +45,21 @@ void main() {
 
       expect(find.byType(FilledButton), findsNothing);
     });
+
+    testWidgets('hides action button when actionLabel is provided without onAction', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: EmptyStateView(
+              icon: Icons.history_rounded,
+              title: 'Empty',
+              subtitle: 'Nothing here.',
+              actionLabel: 'Add',
+            ),
+          ),
+        ),
+      );
+      expect(find.byType(FilledButton), findsNothing);
+    });
   });
 }
