@@ -62,5 +62,36 @@ void main() {
       );
       expect(await db.query(DatabaseHelper.tableSessions), isEmpty);
     });
+
+    test('creates expected indexes and enforces settings singleton row check', () async {
+      final db = await helper.database;
+      final indexes = await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = ?",
+        [DatabaseHelper.tableSessions],
+      );
+      final names = indexes.map((r) => r['name']).toSet();
+      expect(names, contains('idx_sessions_skill_id'));
+      expect(names, contains('idx_sessions_practiced_at'));
+
+      await expectLater(
+        () => db.insert(DatabaseHelper.tableSettings, {
+          'id': 2,
+          'global_reminder_enabled': 0,
+          'global_reminder_hour': 20,
+          'global_reminder_minute': 0,
+          'week_start_day': 1,
+          'theme_mode': 'dark',
+        }),
+        throwsException,
+      );
+    });
+
+    test('reopening database helper creates fresh usable connection after close', () async {
+      final db1 = await helper.database;
+      expect(db1.isOpen, isTrue);
+      await helper.close();
+      final db2 = await helper.database;
+      expect(db2.isOpen, isTrue);
+    });
   });
 }
