@@ -100,5 +100,42 @@ void main() {
       expect(timerTapped, isTrue);
       expect(timerController.skillId, guitar.id);
     });
+
+    testWidgets('shows target check icon and empty recent sessions copy when skill has 0 sessions', (tester) async {
+      final piano = await controller.addSkill(
+        name: 'Piano',
+        category: 'Music',
+        colorValue: 0xFFF59E0B,
+        iconKey: 'piano',
+        dailyTargetMinutes: 20,
+        weeklyTargetMinutes: 100,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DashboardScreen(
+            controller: controller,
+            timerController: timerController,
+          ),
+        ),
+      );
+
+      expect(
+        find.text('No sessions logged yet. Tap Quick Log or Quick Timer to start.'),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
+
+      await controller.logSession(
+        skillId: piano.id!,
+        practicedAt: DateTime(2026, 12, 8, 9, 0),
+        durationMinutes: 25,
+        rating: 5,
+      );
+      await tester.pump();
+
+      expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+      expect(find.text('1 / 1'), findsOneWidget);
+    });
   });
 }
