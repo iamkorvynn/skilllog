@@ -6,8 +6,8 @@ class DatabaseHelper {
   DatabaseHelper({
     DatabaseFactory? factory,
     String? dbPathOverride,
-  }) : _factory = factory,
-       _dbPathOverride = dbPathOverride;
+  }) : this._factory = factory,
+       this._dbPathOverride = dbPathOverride;
 
   static const String databaseName = 'skilllog.db';
   static const int databaseVersion = 1;
