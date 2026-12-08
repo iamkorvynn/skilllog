@@ -64,5 +64,52 @@ void main() {
       expect(SkillDateUtils.weekdayName(DateTime.sunday), 'Sunday');
       expect(SkillDateUtils.weekdayName(DateTime.saturday), 'Saturday');
     });
+
+    test('startOfLocalWeek supports all 7 weekday start days', () {
+      for (var start = DateTime.monday; start <= DateTime.sunday; start++) {
+        final weekStart = SkillDateUtils.startOfLocalWeek(
+          tuesdayDec8,
+          weekStartDay: start,
+        );
+        expect(weekStart.weekday, start);
+        expect(
+          SkillDateUtils.daysBetweenLocalDates(weekStart, tuesdayDec8),
+          inInclusiveRange(0, 6),
+        );
+        expect(
+          SkillDateUtils.endOfLocalWeekExclusive(tuesdayDec8, weekStartDay: start),
+          SkillDateUtils.addLocalDays(weekStart, 7),
+        );
+      }
+    });
+
+    test('startOfLocalMonth and endOfLocalMonthExclusive handle Feb leap and non-leap', () {
+      expect(
+        SkillDateUtils.endOfLocalMonthExclusive(DateTime(2024, 2, 15)),
+        DateTime(2024, 3, 1),
+      );
+      expect(
+        SkillDateUtils.daysBetweenLocalDates(
+          SkillDateUtils.startOfLocalMonth(DateTime(2024, 2, 15)),
+          SkillDateUtils.endOfLocalMonthExclusive(DateTime(2024, 2, 15)),
+        ),
+        29,
+      );
+      expect(
+        SkillDateUtils.daysBetweenLocalDates(
+          SkillDateUtils.startOfLocalMonth(DateTime(2026, 2, 15)),
+          SkillDateUtils.endOfLocalMonthExclusive(DateTime(2026, 2, 15)),
+        ),
+        28,
+      );
+    });
+
+    test('weekdayName covers Tuesday through Friday and invalid fallback', () {
+      expect(SkillDateUtils.weekdayName(DateTime.tuesday), 'Tuesday');
+      expect(SkillDateUtils.weekdayName(DateTime.wednesday), 'Wednesday');
+      expect(SkillDateUtils.weekdayName(DateTime.thursday), 'Thursday');
+      expect(SkillDateUtils.weekdayName(DateTime.friday), 'Friday');
+      expect(SkillDateUtils.weekdayName(99), 'Monday');
+    });
   });
 }
