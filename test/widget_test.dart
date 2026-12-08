@@ -1,30 +1,60 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
+import 'package:skilllog/data/database_helper.dart';
 import 'package:skilllog/main.dart';
+import 'package:skilllog/services/notification_adapter.dart';
+import 'package:skilllog/state/skill_log_controller.dart';
+import 'package:skilllog/state/timer_controller.dart';
+import 'helpers/test_db_helper.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('SkillLogApp smoke & navigation', () {
+    late DatabaseHelper dbHelper;
+    late SkillLogController controller;
+    late TimerController timerController;
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    setUp(() async {
+      dbHelper = await createTestDatabaseHelper();
+      controller = SkillLogController(
+        dbHelper: dbHelper,
+        notificationAdapter: FakeNotificationAdapter(),
+        clock: () => DateTime(2026, 12, 8, 12, 0),
+      );
+      timerController = TimerController();
+      await controller.initialize();
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    tearDown(() async {
+      timerController.dispose();
+      controller.dispose();
+      await dbHelper.close();
+    });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    testWidgets('boots empty and switches across all 5 navigation tabs', (tester) async {
+      await tester.pumpWidget(
+        SkillLogApp(
+          controller: controller,
+          timerController: timerController,
+        ),
+      );
+
+      expect(find.text('Ready for Day 1'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('nav_skills')));
+      await tester.pump();
+      expect(find.text('No skills tracked yet'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('nav_timer')));
+      await tester.pump();
+      expect(find.text('No skills to time yet'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('nav_stats')));
+      await tester.pump();
+      expect(find.text('No practice data yet'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('nav_settings')));
+      await tester.pump();
+      expect(find.text('Daily practice reminders'), findsOneWidget);
+    });
   });
 }
