@@ -66,5 +66,50 @@ void main() {
       expect(controller.skills.length, 1);
       expect(controller.skillById(guitar.id!), isNull);
     });
+
+    test('clearFocusSkill removes focus and trims whitespace on addSkill/updateSkill', () async {
+      final created = await controller.addSkill(
+        name: '  Piano  ',
+        category: '  Music  ',
+        colorValue: 0xFFF59E0B,
+        iconKey: 'piano',
+        dailyTargetMinutes: 30,
+        weeklyTargetMinutes: 150,
+        notes: '  Chopin  ',
+        isFocus: true,
+      );
+      expect(created.name, 'Piano');
+      expect(created.category, 'Music');
+      expect(created.notes, 'Chopin');
+      expect(controller.focusSkill?.id, created.id);
+
+      await controller.clearFocusSkill();
+      expect(controller.focusSkill, isNull);
+      expect(controller.now, DateTime(2026, 12, 8, 12, 0));
+    });
+
+    test('deleting a skill cascades its sessions and cancels its reminder', () async {
+      final skill = await controller.addSkill(
+        name: 'Spanish',
+        category: 'Language',
+        colorValue: 0xFF14B8A6,
+        iconKey: 'translate',
+        dailyTargetMinutes: 20,
+        weeklyTargetMinutes: 100,
+        reminderEnabled: true,
+      );
+      await controller.logSession(
+        skillId: skill.id!,
+        practicedAt: DateTime(2026, 12, 8, 9, 0),
+        durationMinutes: 20,
+        rating: 4,
+      );
+      expect(controller.sessionsForSkill(skill.id!).length, 1);
+
+      await controller.deleteSkill(skill.id!);
+      expect(controller.sessions, isEmpty);
+      expect(controller.sessionsForSkill(skill.id!), isEmpty);
+      expect(notifications.cancelledIds, isNotEmpty);
+    });
   });
 }
