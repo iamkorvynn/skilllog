@@ -10,7 +10,7 @@ void main() {
         8,
         (i) => WeeklyTotal(
           weekStartLocal: DateTime(2026, 10, 19).add(Duration(days: i * 7)),
-          totalMinutes: i == 7 ? 90 : (i * 15),
+          totalMinutes: i == 7 ? 90 : (i * 10),
           sessionCount: i,
         ),
       );
