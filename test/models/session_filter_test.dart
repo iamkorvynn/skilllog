@@ -31,5 +31,25 @@ void main() {
       expect(cleared.query, 'scale');
       expect(cleared.dateRange, DateRangeFilter.today);
     });
+
+    test('DateRangeFilter exposes expected human-readable labels', () {
+      expect(DateRangeFilter.all.label, 'All');
+      expect(DateRangeFilter.today.label, 'Today');
+      expect(DateRangeFilter.thisWeek.label, 'This Week');
+      expect(DateRangeFilter.thisMonth.label, 'This Month');
+    });
+
+    test('isActive treats whitespace-only query as inactive', () {
+      expect(const SessionFilter(query: '   ').isActive, isFalse);
+      expect(const SessionFilter(query: '  scales  ').isActive, isTrue);
+    });
+
+    test('equality and hashCode reflect filter criteria', () {
+      const a = SessionFilter(query: 'chord', skillId: 1, dateRange: DateRangeFilter.today);
+      final b = a.copyWith();
+      expect(b, a);
+      expect(b.hashCode, a.hashCode);
+      expect(a.copyWith(dateRange: DateRangeFilter.thisMonth), isNot(a));
+    });
   });
 }
