@@ -40,5 +40,16 @@ void main() {
       expect(find.text('Guitar'), findsOneWidget);
       expect(find.text('1h 30m (75%)'), findsOneWidget);
     });
+
+    testWidgets('shows empty copy when no breakdown items exist', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(body: SkillBreakdownList(items: [])),
+        ),
+      );
+
+      expect(find.text('Minutes by Skill'), findsOneWidget);
+      expect(find.text('No skill practice logged yet.'), findsOneWidget);
+    });
   });
 }
