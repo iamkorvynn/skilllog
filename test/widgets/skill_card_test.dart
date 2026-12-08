@@ -71,5 +71,52 @@ void main() {
       await tester.pump();
       expect(tapped, isTrue);
     });
+
+    testWidgets('hides FOCUS badge and target bars when targets are zero', (tester) async {
+      const noTargetSkill = Skill(
+        id: 2,
+        name: 'Freeform Sketch',
+        category: 'Design',
+        colorValue: 0xFF14B8A6,
+        iconKey: 'brush',
+        dailyTargetMinutes: 0,
+        weeklyTargetMinutes: 0,
+        isFocus: false,
+        createdAtMs: 1700000000000,
+        updatedAtMs: 1700000000000,
+      );
+      const zeroStats = SkillStats(
+        skillId: 2,
+        totalMinutes: 0,
+        sessionCount: 0,
+        averageMinutes: 0,
+        currentStreak: 0,
+        bestStreak: 0,
+        minutesToday: 0,
+        minutesThisWeek: 0,
+        dailyTargetMinutes: 0,
+        weeklyTargetMinutes: 0,
+        practicedToday: false,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SkillCard(
+              skill: noTargetSkill,
+              stats: zeroStats,
+              onTap: () {},
+              onQuickLog: () {},
+              onQuickTimer: () {},
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('FOCUS'), findsNothing);
+      expect(find.text('Today'), findsNothing);
+      expect(find.text('Week'), findsNothing);
+      expect(find.text('0m total · 0 sessions'), findsOneWidget);
+    });
   });
 }
