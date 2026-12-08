@@ -66,41 +66,55 @@ class _HomeShellState extends State<HomeShell> {
         index: _selectedIndex,
         children: screens,
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: _openTab,
-        destinations: const <NavigationDestination>[
-          NavigationDestination(
-            key: ValueKey('nav_dashboard'),
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard_rounded),
-            label: 'Dashboard',
-          ),
-          NavigationDestination(
-            key: ValueKey('nav_skills'),
-            icon: Icon(Icons.layers_outlined),
-            selectedIcon: Icon(Icons.layers_rounded),
-            label: 'Skills',
-          ),
-          NavigationDestination(
-            key: ValueKey('nav_timer'),
-            icon: Icon(Icons.timer_outlined),
-            selectedIcon: Icon(Icons.timer_rounded),
-            label: 'Timer',
-          ),
-          NavigationDestination(
-            key: ValueKey('nav_stats'),
-            icon: Icon(Icons.bar_chart_outlined),
-            selectedIcon: Icon(Icons.bar_chart_rounded),
-            label: 'Stats',
-          ),
-          NavigationDestination(
-            key: ValueKey('nav_settings'),
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings_rounded),
-            label: 'Settings',
-          ),
-        ],
+      bottomNavigationBar: ListenableBuilder(
+        listenable: widget.timerController,
+        builder: (context, _) {
+          final timerActive =
+              widget.timerController.isRunning ||
+              widget.timerController.isPaused;
+          return NavigationBar(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: _openTab,
+            destinations: <NavigationDestination>[
+              const NavigationDestination(
+                key: ValueKey('nav_dashboard'),
+                icon: Icon(Icons.dashboard_outlined),
+                selectedIcon: Icon(Icons.dashboard_rounded),
+                label: 'Dashboard',
+              ),
+              const NavigationDestination(
+                key: ValueKey('nav_skills'),
+                icon: Icon(Icons.layers_outlined),
+                selectedIcon: Icon(Icons.layers_rounded),
+                label: 'Skills',
+              ),
+              NavigationDestination(
+                key: ValueKey('nav_timer'),
+                icon: Badge(
+                  isLabelVisible: timerActive,
+                  child: const Icon(Icons.timer_outlined),
+                ),
+                selectedIcon: Badge(
+                  isLabelVisible: timerActive,
+                  child: const Icon(Icons.timer_rounded),
+                ),
+                label: 'Timer',
+              ),
+              const NavigationDestination(
+                key: ValueKey('nav_stats'),
+                icon: Icon(Icons.bar_chart_outlined),
+                selectedIcon: Icon(Icons.bar_chart_rounded),
+                label: 'Stats',
+              ),
+              const NavigationDestination(
+                key: ValueKey('nav_settings'),
+                icon: Icon(Icons.settings_outlined),
+                selectedIcon: Icon(Icons.settings_rounded),
+                label: 'Settings',
+              ),
+            ],
+          );
+        },
       ),
     );
   }
