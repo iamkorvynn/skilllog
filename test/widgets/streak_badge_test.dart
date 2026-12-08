@@ -26,5 +26,23 @@ void main() {
       expect(find.text('5 days streak'), findsOneWidget);
       expect(find.text('12d'), findsOneWidget);
     });
+
+    testWidgets('renders compact badge with optional label and zero days', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: Column(
+              children: [
+                StreakBadge(days: 0, compact: true),
+                StreakBadge(days: 1, label: 'best'),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('0d'), findsOneWidget);
+      expect(find.text('1 day best'), findsOneWidget);
+    });
   });
 }
