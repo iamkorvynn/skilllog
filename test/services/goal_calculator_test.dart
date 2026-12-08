@@ -108,5 +108,42 @@ void main() {
       ];
       expect(GoalCalculator.hasSessionToday(1, withToday, now: now), isTrue);
     });
+
+    test('countDailyTargetsHit ignores skills without persisted id and handles empty', () {
+      final unsaved = Skill(
+        name: 'Unsaved',
+        category: 'Other',
+        colorValue: 0xFFF59E0B,
+        iconKey: 'star',
+        dailyTargetMinutes: 30,
+        weeklyTargetMinutes: 150,
+        createdAtMs: 1,
+        updatedAtMs: 1,
+      );
+      final counts = GoalCalculator.countDailyTargetsHit(
+        [unsaved],
+        const [],
+        now: now,
+      );
+      expect(counts.hit, 0);
+      expect(counts.totalWithTarget, 0);
+    });
+
+    test('minutesThisWeekForSkill excludes sessions from prior or next week', () {
+      final sessions = [
+        _sessionAt(DateTime(2026, 12, 6, 23, 59), 1, 50), // Sunday before Mon Dec 7
+        _sessionAt(DateTime(2026, 12, 7, 0, 0), 1, 25), // Monday Dec 7 start
+        _sessionAt(DateTime(2026, 12, 14, 0, 0), 1, 40), // Next Monday exclusive
+      ];
+      expect(
+        GoalCalculator.minutesThisWeekForSkill(
+          1,
+          sessions,
+          weekStartDay: DateTime.monday,
+          now: now,
+        ),
+        25,
+      );
+    });
   });
 }
