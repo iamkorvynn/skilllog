@@ -39,5 +39,68 @@ void main() {
       expect(updated.rating, 4);
       expect(updated.skillId, 2);
     });
+
+    test('equality and hashCode compare all fields', () {
+      final copy = sample.copyWith();
+      expect(copy, sample);
+      expect(copy.hashCode, sample.hashCode);
+      expect(sample.copyWith(source: SessionSource.manual), isNot(sample));
+    });
+
+    test('toMap omits null id and fromMap defaults null notes', () {
+      const unsaved = PracticeSession(
+        skillId: 1,
+        practicedAtMs: 1000,
+        durationMinutes: 15,
+        rating: 3,
+        createdAtMs: 1000,
+      );
+      expect(unsaved.toMap().containsKey('id'), isFalse);
+
+      final fromNullNotes = PracticeSession.fromMap(<String, Object?>{
+        'id': 3,
+        'skill_id': 1,
+        'practiced_at_ms': 1000,
+        'duration_minutes': 15,
+        'notes': null,
+        'rating': 3,
+        'source': 'manual',
+        'created_at_ms': 1000,
+      });
+      expect(fromNullNotes.notes, '');
+    });
+
+    test('assertions reject zero duration and out-of-range ratings', () {
+      expect(
+        () => PracticeSession(
+          skillId: 1,
+          practicedAtMs: 1000,
+          durationMinutes: 0,
+          rating: 3,
+          createdAtMs: 1000,
+        ),
+        throwsAssertionError,
+      );
+      expect(
+        () => PracticeSession(
+          skillId: 1,
+          practicedAtMs: 1000,
+          durationMinutes: 10,
+          rating: 0,
+          createdAtMs: 1000,
+        ),
+        throwsAssertionError,
+      );
+      expect(
+        () => PracticeSession(
+          skillId: 1,
+          practicedAtMs: 1000,
+          durationMinutes: 10,
+          rating: 6,
+          createdAtMs: 1000,
+        ),
+        throwsAssertionError,
+      );
+    });
   });
 }
