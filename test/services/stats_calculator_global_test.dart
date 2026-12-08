@@ -74,5 +74,36 @@ void main() {
       expect(stats.minutesPerSkill.last.skill.name, 'Coding');
       expect(stats.minutesPerSkill.last.totalMinutes, 60);
     });
+
+    test('bestDay tie-breaks equal minutes by choosing the more recent day', () {
+      final skills = [_skill(1, 'Guitar')];
+      final sessions = [
+        _session(1, DateTime(2026, 12, 4, 10, 0), 45),
+        _session(1, DateTime(2026, 12, 8, 10, 0), 45),
+      ];
+      final stats = StatsCalculator.computeGlobalStats(
+        skills,
+        sessions,
+        now: now,
+      );
+      expect(stats.bestDay?.dayLocal, DateTime(2026, 12, 8));
+      expect(stats.bestDay?.totalMinutes, 45);
+    });
+
+    test('ignores orphan sessions whose skill is absent from skills list in breakdown', () {
+      final skills = [_skill(1, 'Guitar')];
+      final sessions = [
+        _session(1, DateTime(2026, 12, 8, 10, 0), 30),
+        _session(999, DateTime(2026, 12, 8, 11, 0), 30),
+      ];
+      final stats = StatsCalculator.computeGlobalStats(
+        skills,
+        sessions,
+        now: now,
+      );
+      expect(stats.totalMinutes, 60);
+      expect(stats.minutesPerSkill.length, 1);
+      expect(stats.minutesPerSkill.single.skill.id, 1);
+    });
   });
 }
