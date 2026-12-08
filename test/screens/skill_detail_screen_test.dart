@@ -137,5 +137,56 @@ void main() {
       expect(controller.skills, isEmpty);
       expect(controller.sessions, isEmpty);
     });
+
+    testWidgets('toggles focus state and shows Goal Met and average rating', (tester) async {
+      final skill = await controller.addSkill(
+        name: 'Piano',
+        category: 'Music',
+        colorValue: 0xFFF59E0B,
+        iconKey: 'piano',
+        dailyTargetMinutes: 30,
+        weeklyTargetMinutes: 30,
+      );
+      await controller.logSession(
+        skillId: skill.id!,
+        practicedAt: DateTime(2026, 12, 8, 9, 0),
+        durationMinutes: 35,
+        rating: 5,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SkillDetailScreen(
+            controller: controller,
+            timerController: timerController,
+            skillId: skill.id!,
+          ),
+        ),
+      );
+
+      expect(find.text('Avg 5.0'), findsOneWidget);
+      expect(find.text('Goal Met'), findsNWidgets(2));
+      expect(find.text('Set Focus'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('detail_focus_toggle')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(controller.focusSkill?.id, skill.id);
+      expect(find.text('Focus'), findsOneWidget);
+    });
+
+    testWidgets('shows not-found view when skillId does not exist', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SkillDetailScreen(
+            controller: controller,
+            timerController: timerController,
+            skillId: 9999,
+          ),
+        ),
+      );
+
+      expect(find.text('Skill not found'), findsOneWidget);
+    });
   });
 }
