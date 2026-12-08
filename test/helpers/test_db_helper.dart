@@ -10,7 +10,7 @@ Future<DatabaseHelper> createTestDatabaseHelper() async {
     _ffiInitialized = true;
   }
   final helper = DatabaseHelper(
-    factory: databaseFactoryFfi,
+    factory: databaseFactoryFfiNoIsolate,
     dbPathOverride: inMemoryDatabasePath,
   );
   await helper.database;
