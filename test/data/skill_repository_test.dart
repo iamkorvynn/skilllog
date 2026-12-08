@@ -78,5 +78,34 @@ void main() {
       expect(await repo.getSkillById(created.id!), isNull);
       expect(await db.query(DatabaseHelper.tableSessions), isEmpty);
     });
+
+    test('getSkillById returns null when missing and getAllSkills sorts focus first', () async {
+      expect(await repo.getSkillById(999), isNull);
+      await repo.createSkill(_draft('Zither'));
+      await repo.createSkill(_draft('Acoustic Guitar'));
+      await repo.createSkill(_draft('Piano', isFocus: true));
+
+      final all = await repo.getAllSkills();
+      expect(all.map((s) => s.name).toList(), [
+        'Piano',
+        'Acoustic Guitar',
+        'Zither',
+      ]);
+    });
+
+    test('updateSkill rejects missing id, empty name, and switches focus cleanly', () async {
+      await expectLater(() => repo.updateSkill(_draft('NoId')), throwsArgumentError);
+      final first = await repo.createSkill(_draft('First', isFocus: true));
+      final second = await repo.createSkill(_draft('Second'));
+
+      await expectLater(
+        () => repo.updateSkill(second.copyWith(name: '   ')),
+        throwsArgumentError,
+      );
+
+      await repo.updateSkill(second.copyWith(isFocus: true));
+      expect((await repo.getSkillById(first.id!))?.isFocus, isFalse);
+      expect((await repo.getSkillById(second.id!))?.isFocus, isTrue);
+    });
   });
 }
