@@ -60,5 +60,40 @@ void main() {
       final clearedSecond = await repo.getSkillById(second.id!);
       expect(clearedSecond?.isFocus, isFalse);
     });
+
+    test('searchSkillsByName returns empty when no skill matches query', () async {
+      await repo.createSkill(_draft('Rust Systems'));
+      final matches = await repo.searchSkillsByName('Haskell');
+      expect(matches, isEmpty);
+    });
+
+    test('deleteSkill cascades only target skill sessions and leaves others intact', () async {
+      final first = await repo.createSkill(_draft('Rust'));
+      final second = await repo.createSkill(_draft('Go'));
+      final db = await dbHelper.database;
+      await db.insert(DatabaseHelper.tableSessions, {
+        'skill_id': first.id,
+        'practiced_at_ms': 1700000000000,
+        'duration_minutes': 20,
+        'notes': 'a',
+        'rating': 4,
+        'source': 'manual',
+        'created_at_ms': 1700000000000,
+      });
+      await db.insert(DatabaseHelper.tableSessions, {
+        'skill_id': second.id,
+        'practiced_at_ms': 1700000000000,
+        'duration_minutes': 30,
+        'notes': 'b',
+        'rating': 5,
+        'source': 'manual',
+        'created_at_ms': 1700000000000,
+      });
+
+      await repo.deleteSkill(first.id!);
+      final remaining = await db.query(DatabaseHelper.tableSessions);
+      expect(remaining.length, 1);
+      expect(remaining.first['skill_id'], second.id);
+    });
   });
 }
