@@ -69,5 +69,47 @@ void main() {
       expect(controller.sessions, isEmpty);
       expect(controller.settings.globalReminderEnabled, isFalse);
     });
+
+    testWidgets('updates per-skill reminder toggle, week start day, and theme mode', (tester) async {
+      final skill = await controller.addSkill(
+        name: 'Piano',
+        category: 'Music',
+        colorValue: 0xFFF59E0B,
+        iconKey: 'piano',
+        dailyTargetMinutes: 30,
+        weeklyTargetMinutes: 150,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(home: SettingsScreen(controller: controller)),
+      );
+
+      await tester.tap(find.byKey(ValueKey('skill_reminder_toggle_${skill.id}')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(controller.skills.single.reminderEnabled, isTrue);
+
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('settings_week_start_dropdown')),
+      );
+      await tester.tap(find.byKey(const ValueKey('settings_week_start_dropdown')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(find.text('Sunday').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(controller.settings.weekStartDay, DateTime.sunday);
+
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('settings_theme_dropdown')),
+      );
+      await tester.tap(find.byKey(const ValueKey('settings_theme_dropdown')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(find.text('Light (Studio Paper)').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(controller.settings.themeMode, ThemeMode.light);
+    });
   });
 }
