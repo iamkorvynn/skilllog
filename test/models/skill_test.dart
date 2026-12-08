@@ -58,5 +58,78 @@ void main() {
       expect(updated.hasCustomReminderTime, isFalse);
       expect(updated.dailyTargetMinutes, 30);
     });
+
+    test('equality and hashCode match identical values and differ on change', () {
+      final copy = sample.copyWith();
+      expect(copy, sample);
+      expect(copy.hashCode, sample.hashCode);
+      expect(sample.copyWith(name: 'Bass'), isNot(sample));
+    });
+
+    test('hasCustomReminderTime requires both hour and minute', () {
+      final onlyHour = Skill(
+        name: 'Piano',
+        category: 'Music',
+        colorValue: 0xFFF59E0B,
+        iconKey: 'piano',
+        dailyTargetMinutes: 20,
+        weeklyTargetMinutes: 100,
+        reminderHour: 19,
+        createdAtMs: 1,
+        updatedAtMs: 1,
+      );
+      expect(onlyHour.hasCustomReminderTime, isFalse);
+    });
+
+    test('fromMap applies defaults when optional columns are null', () {
+      final restored = Skill.fromMap(<String, Object?>{
+        'id': 5,
+        'name': 'Drawing',
+        'category': 'Design',
+        'color_value': 0xFF14B8A6,
+        'icon_key': 'brush',
+        'daily_target_minutes': 15,
+        'weekly_target_minutes': 90,
+        'notes': null,
+        'is_focus': null,
+        'reminder_enabled': null,
+        'reminder_hour': null,
+        'reminder_minute': null,
+        'created_at_ms': 100,
+        'updated_at_ms': 200,
+      });
+      expect(restored.notes, '');
+      expect(restored.isFocus, isFalse);
+      expect(restored.reminderEnabled, isFalse);
+    });
+
+    test('assertions reject negative daily or weekly target minutes', () {
+      expect(
+        () => Skill(
+          name: 'Bad',
+          category: 'Other',
+          colorValue: 0xFFF59E0B,
+          iconKey: 'star',
+          dailyTargetMinutes: -1,
+          weeklyTargetMinutes: 0,
+          createdAtMs: 1,
+          updatedAtMs: 1,
+        ),
+        throwsAssertionError,
+      );
+      expect(
+        () => Skill(
+          name: 'Bad',
+          category: 'Other',
+          colorValue: 0xFFF59E0B,
+          iconKey: 'star',
+          dailyTargetMinutes: 0,
+          weeklyTargetMinutes: -5,
+          createdAtMs: 1,
+          updatedAtMs: 1,
+        ),
+        throwsAssertionError,
+      );
+    });
   });
 }
