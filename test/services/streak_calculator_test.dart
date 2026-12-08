@@ -57,5 +57,28 @@ void main() {
       ];
       expect(StreakCalculator.computeCurrentStreak(sessions, now: now), 2);
     });
+
+    test('handles unsorted session input order and year rollover streaks', () {
+      final jan2 = DateTime(2026, 1, 2, 12, 0);
+      final sessions = [
+        _sessionAt(DateTime(2025, 12, 31, 22, 0)),
+        _sessionAt(DateTime(2026, 1, 2, 8, 0)),
+        _sessionAt(DateTime(2026, 1, 1, 15, 0)),
+        _sessionAt(DateTime(2025, 12, 30, 9, 0)),
+      ];
+      expect(StreakCalculator.computeCurrentStreak(sessions, now: jan2), 4);
+    });
+
+    test('extractPracticeDays deduplicates and sorts ascending', () {
+      final sessions = [
+        _sessionAt(DateTime(2026, 12, 8, 20, 0)),
+        _sessionAt(DateTime(2026, 12, 6, 8, 0)),
+        _sessionAt(DateTime(2026, 12, 8, 7, 0)),
+      ];
+      expect(
+        StreakCalculator.extractPracticeDays(sessions),
+        [DateTime(2026, 12, 6), DateTime(2026, 12, 8)],
+      );
+    });
   });
 }
