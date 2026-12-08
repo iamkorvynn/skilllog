@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/utils/duration_formatter.dart';
 import '../models/practice_session.dart';
 import '../models/session_filter.dart';
 import '../state/skill_log_controller.dart';
@@ -156,6 +157,34 @@ class _SessionsScreenState extends State<SessionsScreen> {
                 ),
               ),
               const SizedBox(height: 6),
+              if (widget.controller.sessions.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '${filtered.length} session${filtered.length == 1 ? '' : 's'} · ${DurationFormatter.formatMinutes(filtered.fold<int>(0, (sum, s) => sum + s.durationMinutes))}',
+                        key: const ValueKey('sessions_summary_text'),
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      if (_filter.isActive)
+                        TextButton(
+                          key: const ValueKey('sessions_clear_filters_button'),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() {
+                              _filter = const SessionFilter();
+                            });
+                          },
+                          child: const Text('Clear filters'),
+                        ),
+                    ],
+                  ),
+                ),
               Expanded(
                 child: filtered.isEmpty
                     ? EmptyStateView(
