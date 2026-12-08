@@ -52,5 +52,25 @@ void main() {
       await tester.pump();
       expect(selected, 'code');
     });
+
+    testWidgets('ColorPickerRow renders all 10 palette swatches', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ColorPickerRow(
+              selectedColorValue: AppColors.skillPalette.first.toARGB32(),
+              onSelected: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      for (final color in AppColors.skillPalette) {
+        expect(
+          find.byKey(ValueKey('color_swatch_${color.toARGB32()}')),
+          findsOneWidget,
+        );
+      }
+    });
   });
 }
