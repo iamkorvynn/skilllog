@@ -126,5 +126,51 @@ void main() {
         isTrue,
       );
     });
+
+    test('includes daily target minutes in nudge body when target is set', () async {
+      await service.syncReminders(
+        settings: const AppSettings(globalReminderEnabled: true),
+        skills: [_skill(1, 'Guitar')],
+        sessions: const [],
+        now: now,
+      );
+      final notif = adapter.scheduled[ReminderService.notificationIdForSkill(1)]!;
+      expect(notif.body, contains('30m goal'));
+    });
+
+    test('skips global reminder today when all skills already practiced today', () async {
+      final todayMs = SkillDateUtils.toUtcMillis(DateTime(2026, 12, 8, 8, 0));
+      await service.syncReminders(
+        settings: const AppSettings(
+          globalReminderEnabled: true,
+          globalReminderHour: 20,
+          globalReminderMinute: 0,
+        ),
+        skills: [_skill(1, 'Guitar')],
+        sessions: [
+          PracticeSession(
+            id: 1,
+            skillId: 1,
+            practicedAtMs: todayMs,
+            durationMinutes: 20,
+            rating: 4,
+            createdAtMs: todayMs,
+          ),
+        ],
+        now: now,
+      );
+      final globalNotif = adapter.scheduled[ReminderService.globalNotificationId]!;
+      expect(globalNotif.scheduledDate.day, 9);
+    });
+
+    test('cancelSkillReminder and cancelAll delegate to adapter', () async {
+      await service.cancelSkillReminder(7);
+      await service.cancelAll();
+      expect(
+        adapter.cancelledIds,
+        contains(ReminderService.notificationIdForSkill(7)),
+      );
+      expect(adapter.cancelAllCount, 1);
+    });
   });
 }
