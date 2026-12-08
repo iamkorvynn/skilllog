@@ -276,11 +276,27 @@ class DashboardScreen extends StatelessWidget {
                                 iconKey: skill.iconKey,
                                 color: accent,
                               ),
-                              title: Text(
-                                skill.name,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                ),
+                              title: Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      skill.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  if (stats.dailyTargetMet) ...[
+                                    const SizedBox(width: 6),
+                                    const Icon(
+                                      Icons.check_circle_rounded,
+                                      size: 16,
+                                      color: AppColors.teal,
+                                    ),
+                                  ],
+                                ],
                               ),
                               subtitle: Text(
                                 skill.dailyTargetMinutes > 0
