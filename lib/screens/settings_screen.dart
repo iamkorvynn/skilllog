@@ -38,6 +38,29 @@ class SettingsScreen extends StatelessWidget {
     await controller.updateSkill(skill.copyWith(reminderEnabled: enabled));
   }
 
+  Future<void> _pickSkillReminderTime(BuildContext context, Skill skill) async {
+    final s = controller.settings;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: skill.reminderHour ?? s.globalReminderHour,
+        minute: skill.reminderMinute ?? s.globalReminderMinute,
+      ),
+    );
+    if (picked == null) return;
+    await controller.updateSkill(
+      skill.copyWith(
+        reminderEnabled: true,
+        reminderHour: picked.hour,
+        reminderMinute: picked.minute,
+      ),
+    );
+  }
+
+  Future<void> _clearSkillReminderTime(Skill skill) async {
+    await controller.updateSkill(skill.copyWith(clearReminderTime: true));
+  }
+
   Future<void> _confirmClearAll(BuildContext context) async {
     final confirmed = await showConfirmDialog(
       context,
@@ -135,18 +158,46 @@ class SettingsScreen extends StatelessWidget {
                         return Column(
                           children: [
                             if (i > 0) const Divider(height: 1),
-                            SwitchListTile(
-                              key: ValueKey('skill_reminder_toggle_${skill.id}'),
-                              secondary: SkillIconAvatar(
+                            ListTile(
+                              leading: SkillIconAvatar(
                                 iconKey: skill.iconKey,
                                 color: skill.color,
                                 size: 36,
                               ),
                               title: Text(skill.name),
                               subtitle: Text(timeStr),
-                              value: skill.reminderEnabled,
-                              onChanged: (v) =>
-                                  _toggleSkillReminder(skill, v),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (skill.hasCustomReminderTime)
+                                    IconButton(
+                                      key: ValueKey(
+                                        'skill_reminder_clear_${skill.id}',
+                                      ),
+                                      tooltip: 'Use default time',
+                                      onPressed: () =>
+                                          _clearSkillReminderTime(skill),
+                                      icon: const Icon(Icons.close_rounded, size: 18),
+                                    ),
+                                  IconButton(
+                                    key: ValueKey(
+                                      'skill_reminder_time_${skill.id}',
+                                    ),
+                                    tooltip: 'Set reminder time',
+                                    onPressed: () =>
+                                        _pickSkillReminderTime(context, skill),
+                                    icon: const Icon(Icons.schedule_rounded, size: 20),
+                                  ),
+                                  Switch(
+                                    key: ValueKey(
+                                      'skill_reminder_toggle_${skill.id}',
+                                    ),
+                                    value: skill.reminderEnabled,
+                                    onChanged: (v) =>
+                                        _toggleSkillReminder(skill, v),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         );
