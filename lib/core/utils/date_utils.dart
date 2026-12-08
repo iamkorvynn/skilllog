@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 /// Utilities for UTC epoch millisecond storage and local calendar day math.
 ///
 /// All timestamps are stored as UTC epoch milliseconds in SQLite and converted
@@ -119,5 +121,35 @@ class SkillDateUtils {
       default:
         return 'Monday';
     }
+  }
+
+  static final DateFormat _shortDateFormat = DateFormat('d MMM yyyy');
+  static final DateFormat _monthDayFormat = DateFormat('d MMM');
+  static final DateFormat _timeFormat = DateFormat('HH:mm');
+  static final DateFormat _dateTimeFormat = DateFormat('d MMM yyyy, HH:mm');
+  static final DateFormat _monthYearFormat = DateFormat('MMM yyyy');
+
+  static String formatShortDate(DateTime date) =>
+      _shortDateFormat.format(date.toLocal());
+
+  static String formatMonthDay(DateTime date) =>
+      _monthDayFormat.format(date.toLocal());
+
+  static String formatTime(DateTime date) =>
+      _timeFormat.format(date.toLocal());
+
+  static String formatDateTimeFromUtcMillis(int utcMillis) =>
+      _dateTimeFormat.format(toLocalFromUtcMillis(utcMillis));
+
+  static String formatMonthYear(DateTime date) =>
+      _monthYearFormat.format(date.toLocal());
+
+  static String formatRelativeDay(DateTime date, {DateTime? now}) {
+    final today = startOfLocalDay(now ?? DateTime.now());
+    final target = startOfLocalDay(date);
+    final diff = daysBetweenLocalDates(target, today);
+    if (diff == 0) return 'Today';
+    if (diff == 1) return 'Yesterday';
+    return formatShortDate(target);
   }
 }
