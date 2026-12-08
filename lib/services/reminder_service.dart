@@ -80,8 +80,12 @@ class ReminderService {
         continue;
       }
 
-      final hour = skill.reminderHour ?? settings.globalReminderHour;
-      final minute = skill.reminderMinute ?? settings.globalReminderMinute;
+      final hour = skill.hasCustomReminderTime
+          ? skill.reminderHour!
+          : settings.globalReminderHour;
+      final minute = skill.hasCustomReminderTime
+          ? skill.reminderMinute!
+          : settings.globalReminderMinute;
       final nextDate = TimezoneHelper.nextScheduledDateTime(
         hour: hour,
         minute: minute,
