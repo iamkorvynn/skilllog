@@ -27,6 +27,7 @@ class FakeNotificationAdapter implements NotificationAdapter {
       <int, ScheduledNotificationRecord>{};
   final List<int> cancelledIds = <int>[];
   int cancelAllCount = 0;
+  int permissionRequestCount = 0;
 
   @override
   Future<void> initialize() async {
@@ -35,6 +36,7 @@ class FakeNotificationAdapter implements NotificationAdapter {
 
   @override
   Future<bool> requestPermissions() async {
+    permissionRequestCount++;
     return permissionGranted;
   }
 
