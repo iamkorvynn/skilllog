@@ -41,89 +41,27 @@ class _TimerScreenState extends State<TimerScreen> {
 
   Future<void> _stopAndSave(Skill skill) async {
     final minutes = widget.timerController.stopAndGetMinutes();
-    final notesController = TextEditingController();
-    var rating = 4;
-
-    final saved = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      builder: (sheetContext) {
-        return StatefulBuilder(
-          builder: (ctx, setSheetState) {
-            final bottomInset = MediaQuery.of(ctx).viewInsets.bottom;
-            return Padding(
-              padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottomInset),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Save ${skill.name} Session',
-                    style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Logged duration: ${DurationFormatter.formatMinutes(minutes)} (${DurationFormatter.formatStopwatch(widget.timerController.elapsed)})',
-                    style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(ctx).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  RatingSelector(
-                    rating: rating,
-                    onChanged: (v) => setSheetState(() => rating = v),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    key: const ValueKey('timer_save_notes_field'),
-                    controller: notesController,
-                    maxLines: 3,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(
-                      labelText: 'Session notes (optional)',
-                      hintText: 'What did you practise?',
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.of(ctx).pop(false),
-                          child: const Text('Keep Timing'),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: FilledButton.icon(
-                          key: const ValueKey('confirm_timer_save_button'),
-                          onPressed: () => Navigator.of(ctx).pop(true),
-                          icon: const Icon(Icons.check_rounded),
-                          label: const Text('Save Session'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
+    final elapsedText = DurationFormatter.formatStopwatch(
+      widget.timerController.elapsed,
     );
 
-    final notesText = notesController.text.trim();
-    notesController.dispose();
+    final result = await showModalBottomSheet<({int rating, String notes})>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _SaveTimerSessionSheet(
+        skillName: skill.name,
+        minutes: minutes,
+        elapsedText: elapsedText,
+      ),
+    );
 
-    if (saved == true && skill.id != null) {
+    if (result != null && skill.id != null) {
       await widget.controller.logSession(
         skillId: skill.id!,
         practicedAt: DateTime.now(),
         durationMinutes: minutes,
-        notes: notesText,
-        rating: rating,
+        notes: result.notes,
+        rating: result.rating,
         source: SessionSource.timer,
       );
       widget.timerController.reset();
@@ -344,6 +282,102 @@ class _TimerScreenState extends State<TimerScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+class _SaveTimerSessionSheet extends StatefulWidget {
+  const _SaveTimerSessionSheet({
+    required this.skillName,
+    required this.minutes,
+    required this.elapsedText,
+  });
+
+  final String skillName;
+  final int minutes;
+  final String elapsedText;
+
+  @override
+  State<_SaveTimerSessionSheet> createState() => _SaveTimerSessionSheetState();
+}
+
+class _SaveTimerSessionSheetState extends State<_SaveTimerSessionSheet> {
+  final TextEditingController _notesController = TextEditingController();
+  int _rating = 4;
+
+  @override
+  void dispose() {
+    _notesController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final theme = Theme.of(context);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottomInset),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Save ${widget.skillName} Session',
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Logged duration: ${DurationFormatter.formatMinutes(widget.minutes)} (${widget.elapsedText})',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 16),
+            RatingSelector(
+              rating: _rating,
+              onChanged: (v) => setState(() => _rating = v),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              key: const ValueKey('timer_save_notes_field'),
+              controller: _notesController,
+              maxLines: 3,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                labelText: 'Session notes (optional)',
+                hintText: 'What did you practise?',
+              ),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    key: const ValueKey('keep_timing_button'),
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Keep Timing'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton.icon(
+                    key: const ValueKey('confirm_timer_save_button'),
+                    onPressed: () => Navigator.of(context).pop((
+                      rating: _rating,
+                      notes: _notesController.text.trim(),
+                    )),
+                    icon: const Icon(Icons.check_rounded),
+                    label: const Text('Save Session'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
