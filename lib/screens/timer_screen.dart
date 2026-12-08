@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/theme/app_colors.dart';
 import '../core/utils/duration_formatter.dart';
 import '../models/practice_session.dart';
 import '../models/skill.dart';
@@ -58,7 +59,7 @@ class _TimerScreenState extends State<TimerScreen> {
     if (result != null && skill.id != null) {
       await widget.controller.logSession(
         skillId: skill.id!,
-        practicedAt: DateTime.now(),
+        practicedAt: widget.controller.now,
         durationMinutes: minutes,
         notes: result.notes,
         rating: result.rating,
@@ -185,6 +186,17 @@ class _TimerScreenState extends State<TimerScreen> {
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
+                      if (dailyTarget > 0 && liveTodayMinutes >= dailyTarget) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          'Daily goal reached!',
+                          key: const ValueKey('timer_goal_reached_label'),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppColors.teal,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
