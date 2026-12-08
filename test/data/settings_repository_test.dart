@@ -80,5 +80,18 @@ void main() {
       expect(await sessionRepo.getAllSessions(), isEmpty);
       expect(await settingsRepo.loadSettings(), const AppSettings());
     });
+
+    test('persists system theme mode and all 7 week start days', () async {
+      for (var day = DateTime.monday; day <= DateTime.sunday; day++) {
+        final s = AppSettings(
+          weekStartDay: day,
+          themeMode: ThemeMode.system,
+        );
+        await settingsRepo.saveSettings(s);
+        final loaded = await settingsRepo.loadSettings();
+        expect(loaded.weekStartDay, day);
+        expect(loaded.themeMode, ThemeMode.system);
+      }
+    });
   });
 }
