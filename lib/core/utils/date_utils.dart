@@ -55,4 +55,69 @@ class SkillDateUtils {
     final utcB = DateTime.utc(b.year, b.month, b.day);
     return utcB.difference(utcA).inDays;
   }
+
+  /// Normalizes [weekStartDay] into [DateTime.monday]..[DateTime.sunday] (1..7).
+  static int normalizeWeekStartDay(int weekStartDay) {
+    if (weekStartDay < DateTime.monday || weekStartDay > DateTime.sunday) {
+      return DateTime.monday;
+    }
+    return weekStartDay;
+  }
+
+  /// Returns local midnight of the start of the week containing [date],
+  /// using [weekStartDay] (1 = Monday .. 7 = Sunday).
+  static DateTime startOfLocalWeek(
+    DateTime date, {
+    int weekStartDay = DateTime.monday,
+  }) {
+    final d = startOfLocalDay(date);
+    final targetStart = normalizeWeekStartDay(weekStartDay);
+    final diff = (d.weekday - targetStart + 7) % 7;
+    return addLocalDays(d, -diff);
+  }
+
+  /// Exclusive local midnight end of the week containing [date].
+  static DateTime endOfLocalWeekExclusive(
+    DateTime date, {
+    int weekStartDay = DateTime.monday,
+  }) {
+    return addLocalDays(
+      startOfLocalWeek(date, weekStartDay: weekStartDay),
+      7,
+    );
+  }
+
+  /// Local midnight of the 1st of the month containing [date].
+  static DateTime startOfLocalMonth(DateTime date) {
+    final d = startOfLocalDay(date);
+    return DateTime(d.year, d.month, 1);
+  }
+
+  /// Exclusive local midnight of the 1st of the following month.
+  static DateTime endOfLocalMonthExclusive(DateTime date) {
+    final d = startOfLocalDay(date);
+    return DateTime(d.year, d.month + 1, 1);
+  }
+
+  /// Human-readable weekday name for [weekday] (1 = Monday .. 7 = Sunday).
+  static String weekdayName(int weekday) {
+    switch (normalizeWeekStartDay(weekday)) {
+      case DateTime.monday:
+        return 'Monday';
+      case DateTime.tuesday:
+        return 'Tuesday';
+      case DateTime.wednesday:
+        return 'Wednesday';
+      case DateTime.thursday:
+        return 'Thursday';
+      case DateTime.friday:
+        return 'Friday';
+      case DateTime.saturday:
+        return 'Saturday';
+      case DateTime.sunday:
+        return 'Sunday';
+      default:
+        return 'Monday';
+    }
+  }
 }
