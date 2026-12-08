@@ -53,7 +53,7 @@ class _LogSessionScreenState extends State<LogSessionScreen> {
 
     _practicedAt = existing != null
         ? SkillDateUtils.toLocalFromUtcMillis(existing.practicedAtMs)
-        : DateTime.now();
+        : widget.controller.now;
 
     _durationController = TextEditingController(
       text: (existing?.durationMinutes ?? 30).toString(),
@@ -70,12 +70,13 @@ class _LogSessionScreenState extends State<LogSessionScreen> {
   }
 
   Future<void> _pickDate() async {
-    final now = DateTime.now();
+    final now = widget.controller.now;
+    final endOfToday = DateTime(now.year, now.month, now.day, 23, 59);
     final picked = await showDatePicker(
       context: context,
-      initialDate: _practicedAt.isAfter(now) ? now : _practicedAt,
+      initialDate: _practicedAt.isAfter(endOfToday) ? now : _practicedAt,
       firstDate: DateTime(2015),
-      lastDate: now.add(const Duration(days: 1)),
+      lastDate: endOfToday,
     );
     if (picked != null && mounted) {
       setState(() {
