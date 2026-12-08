@@ -63,5 +63,30 @@ void main() {
       expect(months[2].month, 12);
       expect(months[2].totalMinutes, 50);
     });
+
+    test('computeWeeklyMinutesLast8Weeks respects Sunday week start', () {
+      final sessions = [
+        _session(DateTime(2026, 12, 6, 15, 0), 40), // Sunday Dec 6
+        _session(DateTime(2026, 12, 7, 15, 0), 20), // Monday Dec 7
+      ];
+      final weeks = StatsCalculator.computeWeeklyMinutesLast8Weeks(
+        sessions,
+        weekStartDay: DateTime.sunday,
+        now: now,
+      );
+      expect(weeks.last.weekStartLocal, DateTime(2026, 12, 6));
+      expect(weeks.last.totalMinutes, 60);
+      expect(weeks.last.sessionCount, 2);
+    });
+
+    test('computeWeeklyMinutesLast8Weeks returns 8 zeroed weeks for empty sessions', () {
+      final weeks = StatsCalculator.computeWeeklyMinutesLast8Weeks(
+        const [],
+        now: now,
+      );
+      expect(weeks.length, 8);
+      expect(weeks.every((w) => w.totalMinutes == 0 && w.sessionCount == 0), isTrue);
+      expect(StatsCalculator.computeMonthlyTotals(const []), isEmpty);
+    });
   });
 }
