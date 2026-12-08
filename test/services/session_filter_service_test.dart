@@ -96,5 +96,39 @@ void main() {
       );
       expect(result.map((e) => e.id).toList(), [3]);
     });
+
+    test('respects weekStartDay for thisWeek and trims whitespace query', () {
+      final sunWeek = SessionFilterService.apply(
+        sessions,
+        const SessionFilter(
+          query: '   ',
+          dateRange: DateRangeFilter.thisWeek,
+        ),
+        weekStartDay: DateTime.sunday,
+        now: now,
+      );
+      expect(sunWeek.map((e) => e.id).toList(), [1, 2]);
+    });
+
+    test('breaks identical timestamp ties by id descending and returns empty on miss', () {
+      final sameTime = DateTime(2026, 12, 8, 12, 0);
+      final tied = [
+        _session(5, 1, sameTime, notes: 'alpha'),
+        _session(9, 1, sameTime, notes: 'beta'),
+      ];
+      final sorted = SessionFilterService.apply(
+        tied,
+        const SessionFilter(),
+        now: now,
+      );
+      expect(sorted.map((e) => e.id).toList(), [9, 5]);
+
+      final empty = SessionFilterService.apply(
+        tied,
+        const SessionFilter(query: 'nonexistent'),
+        now: now,
+      );
+      expect(empty, isEmpty);
+    });
   });
 }
