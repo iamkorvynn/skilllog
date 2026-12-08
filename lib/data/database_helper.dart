@@ -4,10 +4,9 @@ import 'package:sqflite/sqflite.dart';
 /// Manages the local SQLite database schema and connection lifecycle.
 class DatabaseHelper {
   DatabaseHelper({
-    DatabaseFactory? factory,
-    String? dbPathOverride,
-  }) : this._factory = factory,
-       this._dbPathOverride = dbPathOverride;
+    this.factory,
+    this.dbPathOverride,
+  });
 
   static const String databaseName = 'skilllog.db';
   static const int databaseVersion = 1;
@@ -16,8 +15,8 @@ class DatabaseHelper {
   static const String tableSessions = 'practice_sessions';
   static const String tableSettings = 'app_settings';
 
-  final DatabaseFactory? _factory;
-  final String? _dbPathOverride;
+  final DatabaseFactory? factory;
+  final String? dbPathOverride;
   Database? _database;
 
   Future<Database> get database async {
@@ -30,11 +29,11 @@ class DatabaseHelper {
   }
 
   Future<Database> _open() async {
-    final factory = _factory ?? databaseFactory;
-    final path = _dbPathOverride ??
-        p.join(await factory.getDatabasesPath(), databaseName);
+    final dbFactory = factory ?? databaseFactory;
+    final path = dbPathOverride ??
+        p.join(await dbFactory.getDatabasesPath(), databaseName);
 
-    return factory.openDatabase(
+    return dbFactory.openDatabase(
       path,
       options: OpenDatabaseOptions(
         version: databaseVersion,
