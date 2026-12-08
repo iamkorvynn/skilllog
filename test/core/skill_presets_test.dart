@@ -37,5 +37,19 @@ void main() {
       expect(SkillPresets.labelForIconKey('piano'), 'Instrument');
       expect(SkillPresets.labelForIconKey('missing'), 'Skill');
     });
+
+    test('every preset icon key resolves back to its own IconData and label', () {
+      for (final option in SkillPresets.icons) {
+        expect(SkillPresets.iconForKey(option.key), option.icon);
+        expect(SkillPresets.labelForIconKey(option.key), option.label);
+      }
+    });
+
+    test('defaultIconKey exists in icons list', () {
+      expect(
+        SkillPresets.icons.any((e) => e.key == SkillPresets.defaultIconKey),
+        isTrue,
+      );
+    });
   });
 }
