@@ -36,5 +36,16 @@ void main() {
       expect(find.text('Nov 2026'), findsOneWidget);
       expect(find.text('1 session'), findsOneWidget);
     });
+
+    testWidgets('shows empty copy when months list is empty', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(body: MonthlyTotalsCard(months: [])),
+        ),
+      );
+
+      expect(find.text('Monthly Totals'), findsOneWidget);
+      expect(find.text('No monthly totals yet.'), findsOneWidget);
+    });
   });
 }
