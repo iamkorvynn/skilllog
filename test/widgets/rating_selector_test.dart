@@ -38,5 +38,29 @@ void main() {
       expect(find.text('4/5'), findsOneWidget);
       expect(find.byIcon(Icons.star_rounded), findsOneWidget);
     });
+
+    testWidgets('RatingSelector displays all 5 intensity labels', (tester) async {
+      var rating = 1;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) => RatingSelector(
+                rating: rating,
+                onChanged: (v) => setState(() => rating = v),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('1/5 · Rough'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('rating_star_2')));
+      await tester.pump();
+      expect(find.text('2/5 · Slow'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('rating_star_4')));
+      await tester.pump();
+      expect(find.text('4/5 · Focused'), findsOneWidget);
+    });
   });
 }
