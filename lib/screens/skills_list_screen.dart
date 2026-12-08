@@ -10,6 +10,16 @@ import 'log_session_screen.dart';
 import 'skill_detail_screen.dart';
 import 'timer_screen.dart';
 
+/// Sort order options for [SkillsListScreen].
+enum SkillSortOrder {
+  focusAndName('Focus & Name'),
+  mostPractised('Most Practised'),
+  currentStreak('Current Streak');
+
+  const SkillSortOrder(this.label);
+  final String label;
+}
+
 /// Skills directory with name search, category filter, focus highlight, and add FAB.
 class SkillsListScreen extends StatefulWidget {
   const SkillsListScreen({
@@ -28,6 +38,7 @@ class SkillsListScreen extends StatefulWidget {
 class _SkillsListScreenState extends State<SkillsListScreen> {
   String _searchQuery = '';
   String? _selectedCategory;
+  SkillSortOrder _sortOrder = SkillSortOrder.focusAndName;
 
   Future<void> _openAddSkill() async {
     await Navigator.of(context).push(
@@ -95,8 +106,44 @@ class _SkillsListScreenState extends State<SkillsListScreen> {
           return true;
         }).toList();
 
+        if (_sortOrder != SkillSortOrder.focusAndName) {
+          filtered.sort((a, b) {
+            final sa = widget.controller.statsForSkill(a);
+            final sb = widget.controller.statsForSkill(b);
+            if (_sortOrder == SkillSortOrder.mostPractised) {
+              final cmp = sb.totalMinutes.compareTo(sa.totalMinutes);
+              if (cmp != 0) return cmp;
+            } else {
+              final cmp = sb.currentStreak.compareTo(sa.currentStreak);
+              if (cmp != 0) return cmp;
+            }
+            return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+          });
+        }
+
         return Scaffold(
-          appBar: AppBar(title: const Text('Skills')),
+          appBar: AppBar(
+            title: const Text('Skills'),
+            actions: [
+              if (allSkills.length > 1)
+                PopupMenuButton<SkillSortOrder>(
+                  key: const ValueKey('skills_sort_menu'),
+                  tooltip: 'Sort skills',
+                  initialValue: _sortOrder,
+                  icon: const Icon(Icons.sort_rounded),
+                  onSelected: (order) => setState(() => _sortOrder = order),
+                  itemBuilder: (_) => SkillSortOrder.values
+                      .map(
+                        (order) => CheckedPopupMenuItem<SkillSortOrder>(
+                          value: order,
+                          checked: _sortOrder == order,
+                          child: Text(order.label),
+                        ),
+                      )
+                      .toList(),
+                ),
+            ],
+          ),
           floatingActionButton: FloatingActionButton.extended(
             key: const ValueKey('add_skill_fab'),
             onPressed: _openAddSkill,
