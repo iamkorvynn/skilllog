@@ -22,5 +22,22 @@ void main() {
       expect(theme.colorScheme.secondary, AppColors.tealDeep);
       expect(theme.scaffoldBackgroundColor, AppColors.lightBackground);
     });
+
+    test('dark theme configures card, input, and navigation bar themes', () {
+      final theme = AppTheme.dark();
+      expect(theme.cardTheme.shape, isA<RoundedRectangleBorder>());
+      expect(theme.inputDecorationTheme.filled, isTrue);
+      expect(theme.navigationBarTheme.backgroundColor, AppColors.darkSurface);
+      expect(theme.appBarTheme.centerTitle, isFalse);
+    });
+
+    test('light theme configures card, input, and navigation bar themes', () {
+      final theme = AppTheme.light();
+      expect(theme.cardTheme.shape, isA<RoundedRectangleBorder>());
+      expect(theme.inputDecorationTheme.filled, isTrue);
+      expect(theme.navigationBarTheme.backgroundColor, AppColors.lightSurface);
+      expect(theme.dividerTheme.color, isNull);
+      expect(theme.colorScheme.outline, AppColors.lightOutline);
+    });
   });
 }
