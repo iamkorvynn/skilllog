@@ -68,5 +68,26 @@ void main() {
       expect(DurationFormatter.formatTimeOfDay(20, 0), '20:00');
       expect(DurationFormatter.formatTimeOfDay(25, 90), '23:59');
     });
+
+    test('formatMinutes handles single minute and multi-hour exact boundaries', () {
+      expect(DurationFormatter.formatMinutes(1), '1m');
+      expect(DurationFormatter.formatMinutes(59), '59m');
+      expect(DurationFormatter.formatMinutes(120), '2h');
+      expect(DurationFormatter.formatMinutes(121), '2h 1m');
+    });
+
+    test('roundElapsedMinutes handles negative durations and multi-hour sessions', () {
+      expect(DurationFormatter.roundElapsedMinutes(const Duration(seconds: -5)), 1);
+      expect(DurationFormatter.roundElapsedMinutes(const Duration(milliseconds: 500)), 1);
+      expect(
+        DurationFormatter.roundElapsedMinutes(const Duration(hours: 1, minutes: 30, seconds: 59)),
+        90,
+      );
+    });
+
+    test('formatTimeOfDay clamps negative values to 00:00', () {
+      expect(DurationFormatter.formatTimeOfDay(-3, -15), '00:00');
+      expect(DurationFormatter.formatTimeOfDay(0, 0), '00:00');
+    });
   });
 }
