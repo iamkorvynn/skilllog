@@ -56,5 +56,44 @@ void main() {
       await tester.pump();
       expect(find.text('Daily practice reminders'), findsOneWidget);
     });
+
+    testWidgets('shows active timer badge on Timer tab while running or paused', (tester) async {
+      await controller.addSkill(
+        name: 'Guitar',
+        category: 'Music',
+        colorValue: 0xFFF59E0B,
+        iconKey: 'music_note',
+        dailyTargetMinutes: 30,
+        weeklyTargetMinutes: 150,
+      );
+
+      await tester.pumpWidget(
+        SkillLogApp(
+          controller: controller,
+          timerController: timerController,
+        ),
+      );
+
+      Badge timerBadge() => tester.widget<Badge>(
+        find.descendant(
+          of: find.byKey(const ValueKey('nav_timer')),
+          matching: find.byType(Badge),
+        ),
+      );
+
+      expect(timerBadge().isLabelVisible, isFalse);
+
+      timerController.start(skillId: controller.skills.first.id);
+      await tester.pump();
+      expect(timerBadge().isLabelVisible, isTrue);
+
+      timerController.pause();
+      await tester.pump();
+      expect(timerBadge().isLabelVisible, isTrue);
+
+      timerController.reset();
+      await tester.pump();
+      expect(timerBadge().isLabelVisible, isFalse);
+    });
   });
 }
