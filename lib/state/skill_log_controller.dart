@@ -50,6 +50,7 @@ class SkillLogController extends ChangeNotifier {
   AppSettings get settings => _settings;
   bool get isLoading => _isLoading;
   bool get isInitialized => _isInitialized;
+  DateTime get now => _clock();
 
   Skill? skillById(int id) {
     for (final skill in _skills) {
