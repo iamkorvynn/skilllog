@@ -89,5 +89,34 @@ void main() {
         0,
       );
     });
+
+    test('computeStreaksForSkill isolates sessions to the requested skillId', () {
+      final sessions = [
+        _sessionAt(DateTime(2026, 12, 8, 9, 0), skillId: 1),
+        _sessionAt(DateTime(2026, 12, 7, 9, 0), skillId: 2),
+        _sessionAt(DateTime(2026, 12, 6, 9, 0), skillId: 2),
+      ];
+      expect(
+        StreakCalculator.computeStreaksForSkill(1, sessions, now: now),
+        const StreakInfo(currentStreak: 1, longestStreak: 1),
+      );
+      expect(
+        StreakCalculator.computeStreaksForSkill(2, sessions, now: now),
+        const StreakInfo(currentStreak: 2, longestStreak: 2),
+      );
+      expect(
+        StreakCalculator.computeStreaksForSkill(99, sessions, now: now),
+        StreakInfo.zero,
+      );
+    });
+
+    test('computeLongestStreak handles 30-day unbroken streak across month change', () {
+      final start = DateTime(2026, 11, 10, 9, 0);
+      final sessions = List<PracticeSession>.generate(
+        30,
+        (i) => _sessionAt(start.add(Duration(days: i)), skillId: 1, id: i + 1),
+      );
+      expect(StreakCalculator.computeLongestStreak(sessions), 30);
+    });
   });
 }
