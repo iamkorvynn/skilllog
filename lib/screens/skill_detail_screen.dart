@@ -238,6 +238,7 @@ class _SkillDetailScreenState extends State<SkillDetailScreen> {
                         Wrap(
                           spacing: 10,
                           runSpacing: 8,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             StreakBadge(
                               days: stats.currentStreak,
@@ -247,6 +248,18 @@ class _SkillDetailScreenState extends State<SkillDetailScreen> {
                               days: stats.bestStreak,
                               label: 'best',
                             ),
+                            if (allSkillSessions.isNotEmpty)
+                              Chip(
+                                visualDensity: VisualDensity.compact,
+                                avatar: const Icon(
+                                  Icons.star_rounded,
+                                  size: 16,
+                                  color: AppColors.amber,
+                                ),
+                                label: Text(
+                                  'Avg ${(allSkillSessions.fold<int>(0, (sum, s) => sum + s.rating) / allSkillSessions.length).toStringAsFixed(1)}',
+                                ),
+                              ),
                           ],
                         ),
                       ],
@@ -439,6 +452,16 @@ class _TargetRingCard extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
+            if (target > 0 && logged >= target) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Goal Met',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: AppColors.teal,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ],
         ),
       ),
