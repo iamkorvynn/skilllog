@@ -88,4 +88,37 @@ class SkillRepository {
       );
     });
   }
+
+  Future<List<Skill>> searchSkillsByName(String query) async {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) {
+      return getAllSkills();
+    }
+    final db = await _dbHelper.database;
+    final rows = await db.query(
+      DatabaseHelper.tableSkills,
+      where: 'LOWER(name) LIKE ?',
+      whereArgs: ['%${trimmed.toLowerCase()}%'],
+      orderBy: 'is_focus DESC, name COLLATE NOCASE ASC',
+    );
+    return rows.map(Skill.fromMap).toList();
+  }
+
+  Future<void> setFocusSkill(int skillId) async {
+    final db = await _dbHelper.database;
+    await db.transaction((txn) async {
+      await txn.update(DatabaseHelper.tableSkills, {'is_focus': 0});
+      await txn.update(
+        DatabaseHelper.tableSkills,
+        {'is_focus': 1},
+        where: 'id = ?',
+        whereArgs: [skillId],
+      );
+    });
+  }
+
+  Future<void> clearFocusSkill() async {
+    final db = await _dbHelper.database;
+    await db.update(DatabaseHelper.tableSkills, {'is_focus': 0});
+  }
 }
