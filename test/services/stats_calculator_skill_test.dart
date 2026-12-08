@@ -74,5 +74,44 @@ void main() {
       expect(stats.weeklyTargetMet, isFalse);
       expect(stats.practicedToday, isTrue);
     });
+
+    test('handles unsaved skill without id safely', () {
+      const unsaved = Skill(
+        name: 'Draft',
+        category: 'Other',
+        colorValue: 0xFFF59E0B,
+        iconKey: 'star',
+        dailyTargetMinutes: 20,
+        weeklyTargetMinutes: 100,
+        createdAtMs: 1,
+        updatedAtMs: 1,
+      );
+      final stats = StatsCalculator.computeSkillStats(unsaved, const [], now: now);
+      expect(stats.skillId, -1);
+      expect(stats.totalMinutes, 0);
+      expect(stats.dailyTargetMinutes, 20);
+      expect(stats.practicedToday, isFalse);
+    });
+
+    test('respects Sunday weekStartDay when computing minutesThisWeek', () {
+      final sessions = [
+        _session(1, DateTime(2026, 12, 6, 18, 0), 30), // Sunday
+        _session(1, DateTime(2026, 12, 8, 10, 0), 25), // Tuesday
+      ];
+      final monStats = StatsCalculator.computeSkillStats(
+        _skill(1),
+        sessions,
+        weekStartDay: DateTime.monday,
+        now: now,
+      );
+      final sunStats = StatsCalculator.computeSkillStats(
+        _skill(1),
+        sessions,
+        weekStartDay: DateTime.sunday,
+        now: now,
+      );
+      expect(monStats.minutesThisWeek, 25);
+      expect(sunStats.minutesThisWeek, 55);
+    });
   });
 }
