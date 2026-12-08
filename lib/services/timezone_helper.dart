@@ -35,7 +35,7 @@ class TimezoneHelper {
     tz.Location? offsetMatch;
     for (final loc in locations.values) {
       final currentTz = loc.currentTimeZone;
-      if (currentTz.offset == offsetMs) {
+      if (currentTz.offset.inMilliseconds == offsetMs) {
         if (zoneName != null && currentTz.abbreviation == zoneName) {
           return loc;
         }

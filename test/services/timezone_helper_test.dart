@@ -19,7 +19,7 @@ void main() {
         offsetMs: const Duration(hours: 5, minutes: 30).inMilliseconds,
         zoneName: 'IST',
       );
-      expect(istFallback.currentTimeZone.offset, 19800000);
+      expect(istFallback.currentTimeZone.offset.inMilliseconds, 19800000);
     });
 
     test('nextScheduledDateTime schedules today if time is in the future', () {
