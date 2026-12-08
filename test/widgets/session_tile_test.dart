@@ -61,5 +61,32 @@ void main() {
       await tester.pump();
       expect(deleted, isTrue);
     });
+
+    testWidgets('hides Timer tag, notes, and action buttons for manual read-only session', (tester) async {
+      final manualSession = PracticeSession(
+        id: 6,
+        skillId: 1,
+        practicedAtMs: SkillDateUtils.toUtcMillis(DateTime(2026, 12, 8, 8, 0)),
+        durationMinutes: 20,
+        notes: '   ',
+        rating: 3,
+        source: SessionSource.manual,
+        createdAtMs: 1700000000000,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SessionTile(session: manualSession),
+          ),
+        ),
+      );
+
+      expect(find.text('Practice Session'), findsOneWidget);
+      expect(find.text('20m'), findsOneWidget);
+      expect(find.text('Timer'), findsNothing);
+      expect(find.byTooltip('Edit session'), findsNothing);
+      expect(find.byTooltip('Delete session'), findsNothing);
+    });
   });
 }
