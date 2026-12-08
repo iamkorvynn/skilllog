@@ -89,9 +89,12 @@ class ReminderService {
         now: currentTzNow,
       );
 
+      final targetHint = skill.dailyTargetMinutes > 0
+          ? ' (${skill.dailyTargetMinutes}m goal)'
+          : '';
       final body = practicedToday
           ? 'Keep your ${skill.name} streak going tomorrow!'
-          : 'No ${skill.name} session logged yet today — time to practice!';
+          : 'No ${skill.name} session logged yet today$targetHint — time to practice!';
 
       await _adapter.scheduleDaily(
         id: notifId,
