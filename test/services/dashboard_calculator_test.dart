@@ -79,5 +79,33 @@ void main() {
       expect(summary.recentSessions.length, 2);
       expect(summary.recentSessions.first.id, 3);
     });
+
+    test('leaves focusSkill null when no skill is marked as focus', () {
+      final summary = DashboardCalculator.compute(
+        skills: [_skill(1, 'Piano', daily: 0, isFocus: false)],
+        sessions: [_session(1, 1, DateTime(2026, 12, 7, 10, 0), 40)],
+        now: now,
+      );
+      expect(summary.focusSkill, isNull);
+      expect(summary.focusSkillStats, isNull);
+      expect(summary.todayTotalMinutes, 0);
+      expect(summary.todaySessionCount, 0);
+      expect(summary.dailyTargetsTotal, 0);
+      expect(summary.overallLongestStreak, 1);
+    });
+
+    test('breaks practicedAtMs ties using higher session id first', () {
+      final t = DateTime(2026, 12, 8, 10, 0);
+      final summary = DashboardCalculator.compute(
+        skills: [_skill(1, 'Guitar')],
+        sessions: [
+          _session(10, 1, t, 15),
+          _session(20, 1, t, 25),
+        ],
+        now: now,
+      );
+      expect(summary.recentSessions.map((s) => s.id).toList(), [20, 10]);
+      expect(summary.todayTotalMinutes, 40);
+    });
   });
 }
