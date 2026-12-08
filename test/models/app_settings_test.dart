@@ -38,5 +38,23 @@ void main() {
       expect(restored.weekStartDay, DateTime.monday);
       expect(restored.themeMode, ThemeMode.dark);
     });
+
+    test('fromMap handles empty map and ThemeMode.system', () {
+      final empty = AppSettings.fromMap(<String, Object?>{});
+      expect(empty, const AppSettings());
+
+      final system = AppSettings.fromMap(<String, Object?>{'theme_mode': 'system'});
+      expect(system.themeMode, ThemeMode.system);
+    });
+
+    test('copyWith and equality/hashCode work for single-field updates', () {
+      const base = AppSettings();
+      final updated = base.copyWith(weekStartDay: DateTime.sunday);
+      expect(updated.weekStartDay, DateTime.sunday);
+      expect(updated.globalReminderHour, 20);
+      expect(updated, isNot(base));
+      expect(base.copyWith(), base);
+      expect(base.copyWith().hashCode, base.hashCode);
+    });
   });
 }
